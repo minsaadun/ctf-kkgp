@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini CTF Platform - Kolej Komuniti</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+    }
+    header {
+      background: #020617;
+      padding: 28px 20px;
+      text-align: center;
+      border-bottom: 3px solid #38bdf8;
+    }
+    header h1 {
+      margin: 0;
+      color: #38bdf8;
+      font-size: 32px;
+    }
+    header p {
+      margin-top: 8px;
+      color: #cbd5e1;
+    }
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 25px;
+    }
+    .panel {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    .score-box {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .score-card {
+      background: #020617;
+      padding: 16px;
+      border-radius: 10px;
+      flex: 1;
+      min-width: 200px;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .score-card h2 {
+      margin: 0;
+      color: #facc15;
+    }
+    .challenge {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .challenge h3 {
+      margin-top: 0;
+      color: #7dd3fc;
+    }
+    .tag {
+      display: inline-block;
+      background: #334155;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      color: #cbd5e1;
+    }
+    code {
+      background: #020617;
+      color: #facc15;
+      padding: 3px 6px;
+      border-radius: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      box-sizing: border-box;
+      background: #e5e7eb;
+      color: #020617;
+      font-size: 15px;
+    }
+    button {
+      margin-top: 10px;
+      background: #38bdf8;
+      color: #020617;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0ea5e9;
+    }
+    .result {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .correct {
+      color: #22c55e;
+    }
+    .wrong {
+      color: #f87171;
+    }
+    .hint {
+      color: #fde68a;
+      font-size: 14px;
+      margin-top: 8px;
+      display: none;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Mini CTF Platform</h1>
+  <p>Latihan Catch The Flag untuk Pelajar Sijil Teknologi Maklumat</p>
+</header>
+
+<div class="container">
+
+  <div class="panel">
+    <h2>Arahan Pertandingan</h2>
+    <p>Jawab setiap cabaran dan masukkan flag dalam format <code>FLAG{contoh_flag}</code>.</p>
+    <p>Setiap soalan bernilai 10 markah. Jumlah markah maksimum ialah 100 markah.</p>
+  </div>
+
+  <div class="panel score-box">
+    <div class="score-card">
+      <p>Markah Semasa</p>
+      <h2 id="score">0</h2>
+    </div>
+    <div class="score-card">
+      <p>Cabaran Selesai</p>
+      <h2 id="solved">0 / 10</h2>
+    </div>
+  </div>
+
+  <div id="challenges"></div>
+
+</div>
+
+<footer>
+  Dibangunkan untuk latihan asas CTF Kolej Komuniti
+</footer>
+
+<script>
+const challenges = [
+  {
+    title: "Challenge 1: Welcome",
+    category: "Warm Up",
+    question: "Flag pertama tersembunyi di sini: FLAG{welcome_player}",
+    answer: "FLAG{welcome_player}",
+    hint: "Baca soalan dengan teliti."
+  },
+  {
+    title: "Challenge 2: Base64",
+    category: "Cryptography",
+    question: "Decode teks ini: RkxBR3tiYXNlNjRfZWFzeX0=",
+    answer: "FLAG{base64_easy}",
+    hint: "Gunakan CyberChef atau base64 decoder."
+  },
+  {
+    title: "Challenge 3: Hex",
+    category: "Cryptography",
+    question: "Decode hex ini: 46 4c 41 47 7b 68 65 78 5f 63 74 66 7d",
+    answer: "FLAG{hex_ctf}",
+    hint: "Tukar nombor hex kepada ASCII."
+  },
+  {
+    title: "Challenge 4: ROT13",
+    category: "Cryptography",
+    question: "Decode ROT13: SYNT{ebg13_znfgre}",
+    answer: "FLAG{rot13_master}",
+    hint: "ROT13 menukar huruf A-Z sebanyak 13 kedudukan."
+  },
+  {
+    title: "Challenge 5: View Source",
+    category: "Web",
+    question: "Gunakan View Page Source atau Inspect Element untuk cari flag.",
+    answer: "FLAG{source_code_found}",
+    hint: "Tekan Ctrl+U atau F12."
+  },
+  {
+    title: "Challenge 6: Robots",
+    category: "Web",
+    question: "Dalam dunia web, fail robots.txt kadang-kadang bocorkan folder rahsia. Flag: FLAG{robots_secret}",
+    answer: "FLAG{robots_secret}",
+    hint: "Dalam CTF sebenar, cuba buka /robots.txt."
+  },
+  {
+    title: "Challenge 7: Linux Command",
+    category: "Linux",
+    question: "Arahan Linux untuk mencari perkataan FLAG dalam fail ialah: grep FLAG filename. Flag: FLAG{grep_master}",
+    answer: "FLAG{grep_master}",
+    hint: "Command penting: cat, strings, grep, file."
+  },
+  {
+    title: "Challenge 8: Networking Port",
+    category: "Networking",
+    question: "Port untuk HTTPS ialah 443. Flag ialah FLAG{https_443}",
+    answer: "FLAG{https_443}",
+    hint: "HTTP = 80, HTTPS = 443, SSH = 22, DNS = 53."
+  },
+  {
+    title: "Challenge 9: Metadata",
+    category: "Forensics",
+    question: "Metadata gambar boleh diperiksa menggunakan exiftool. Flag: FLAG{metadata_checked}",
+    answer: "FLAG{metadata_checked}",
+    hint: "Command: exiftool image.png"
+  },
+  {
+    title: "Challenge 10: Final",
+    category: "Mixed",
+    question: "Gabungkan kemahiran membaca, decode dan mencari petunjuk. Final flag: FLAG{ctf_champion}",
+    answer: "FLAG{ctf_champion}",
+    hint: "Selesaikan cabaran mudah dahulu sebelum cabaran susah."
+  }
+];
+
+// Hidden in source for Challenge 5
+// FLAG{source_code_found}
+
+let score = 0;
+let solved = 0;
+let completed = {};
+
+function renderChallenges() {
+  const container = document.getElementById("challenges");
+
+  challenges.forEach((c, index) => {
+    const div = document.createElement("div");
+    div.className = "challenge";
+    div.innerHTML = `
+      <span class="tag">${c.category} | 10 Markah</span>
+      <h3>${c.title}</h3>
+      <p>${c.question}</p>
+      <input type="text" id="answer-${index}" placeholder="Masukkan flag di sini">
+      <button onclick="checkAnswer(${index})">Submit Flag</button>
+      <button onclick="showHint(${index})">Hint</button>
+      <div class="hint" id="hint-${index}">${c.hint}</div>
+      <div class="result" id="result-${index}"></div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function checkAnswer(index) {
+  const input = document.getElementById(`answer-${index}`).value.trim();
+  const result = document.getElementById(`result-${index}`);
+
+  if (completed[index]) {
+    result.innerHTML = "Cabaran ini sudah diselesaikan.";
+    result.className = "result correct";
+    return;
+  }
+
+  if (input === challenges[index].answer) {
+    completed[index] = true;
+    score += 10;
+    solved += 1;
+    document.getElementById("score").innerText = score;
+    document.getElementById("solved").innerText = `${solved} / 10`;
+    result.innerHTML = "Betul! Markah ditambah.";
+    result.className = "result correct";
+  } else {
+    result.innerHTML = "Salah. Cuba lagi.";
+    result.className = "result wrong";
+  }
+}
+
+function showHint(index) {
+  document.getElementById(`hint-${index}`).style.display = "block";
+}
+
+renderChallenges();
+</script>
+
+</body>
+</html>
